@@ -1,16 +1,10 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
     generateAIAssignment,
     confirmAIAssignment,
     type GenerateAIAssignmentResponse,
 } from "../api/assignmentAPI";
-import { marked } from "marked";
-import hljs from "highlight.js";
-import "highlight.js/styles/github-dark.css";
-
-marked.setOptions({
-    breaks: true,
-});
+import { renderMarkdown } from "../utils/markdown";
 
 type AIAssignmentModalProps = {
     studyId: number;
@@ -33,28 +27,11 @@ const AIAssignmentModal: React.FC<AIAssignmentModalProps> = ({
     const [showModelAnswer, setShowModelAnswer] = useState(false);
     const [dueDate, setDueDate] = useState("");
     const [publishing, setPublishing] = useState(false);
-    const [isMaximized, setIsMaximized] = useState(false);
+    const [isMaximized, setIsMaximized] = useState(true);
     const [showPreview, setShowPreview] = useState(false);
 
     const handleToggleMaximize = () => {
         setIsMaximized(!isMaximized);
-    };
-
-    useEffect(() => {
-        const codeBlocks = document.querySelectorAll(".markdown-body pre code");
-        codeBlocks.forEach((block) => {
-            hljs.highlightElement(block as HTMLElement);
-        });
-    }, [editedContent, showPreview]);
-
-    const renderMarkdown = (text: string) => {
-        try {
-            const rawMarkup = marked.parse(text) as string;
-            return { __html: rawMarkup };
-        } catch (e) {
-            console.error(e);
-            return { __html: text };
-        }
     };
 
     const handleToolbarClick = (syntax: string, placeholder = "") => {
@@ -93,6 +70,45 @@ const AIAssignmentModal: React.FC<AIAssignmentModalProps> = ({
         }, 0);
     };
 
+    const handleTextareaKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        if (e.key !== "Tab") return;
+        e.preventDefault();
+
+        const textarea = e.currentTarget;
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const value = textarea.value;
+        const indent = "    ";
+
+        if (e.shiftKey) {
+            const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+            let removeCount = 0;
+            if (value[lineStart] === "\t") {
+                removeCount = 1;
+            } else {
+                const match = value.slice(lineStart).match(/^ {1,4}/);
+                if (match) removeCount = match[0].length;
+            }
+            if (removeCount > 0) {
+                const newValue = value.slice(0, lineStart) + value.slice(lineStart + removeCount);
+                setEditedContent(newValue);
+                setTimeout(() => {
+                    textarea.setSelectionRange(
+                        Math.max(lineStart, start - removeCount),
+                        Math.max(lineStart, end - removeCount)
+                    );
+                }, 0);
+            }
+            return;
+        }
+
+        const newValue = value.slice(0, start) + indent + value.slice(end);
+        setEditedContent(newValue);
+        setTimeout(() => {
+            textarea.setSelectionRange(start + indent.length, start + indent.length);
+        }, 0);
+    };
+
     const handlePublish = async () => {
         if (!result) return;
 
@@ -120,7 +136,7 @@ const AIAssignmentModal: React.FC<AIAssignmentModalProps> = ({
                 modelAnswer: result.modelAnswer,
                 dueDate: formattedDueDate,
             });
-            alert(`${res.message}\n마감일: ${res.dueDate}`);
+            alert(`${res.message}\n마감일: ${res.dueDate || formattedDueDate}`);
             onAssignmentCreated();
             onClose();
         } catch (error) {
@@ -309,7 +325,7 @@ const AIAssignmentModal: React.FC<AIAssignmentModalProps> = ({
                                                         </>
                                                     )}
                                                 </svg>
-                                                {showPreview ? "미리보기 켬" : "미리보기 끔"}
+                                                미리보기
                                             </button>
                                         </div>
                                     </div>
@@ -318,6 +334,7 @@ const AIAssignmentModal: React.FC<AIAssignmentModalProps> = ({
                                         placeholder="과제 내용을 마크다운(Markdown) 문법을 사용해 입력하세요."
                                         value={editedContent}
                                         onChange={(e) => setEditedContent(e.target.value)}
+                                        onKeyDown={handleTextareaKeyDown}
                                     />
                                 </div>
                                 {showPreview && (
@@ -335,17 +352,46 @@ const AIAssignmentModal: React.FC<AIAssignmentModalProps> = ({
                         </div>
 
                         <div className="ai-result-section">
-                            <div className="ai-model-answer-header">
-                                <strong>모범 답안</strong>
-                                <button
-                                    type="button"
-                                    className="ai-toggle-btn"
-                                    onClick={() => setShowModelAnswer(!showModelAnswer)}
-                                >
-                                    {showModelAnswer ? "접기 ▲" : "보기 ▼"}
-                                </button>
-                            </div>
-                            {showModelAnswer && <p className="ai-model-answer-content">{result.modelAnswer}</p>}
+                            <button
+                                type="button"
+                                className={`ai-model-answer-toggle ${showModelAnswer ? "open" : ""}`}
+                                onClick={() => setShowModelAnswer(!showModelAnswer)}
+                                aria-expanded={showModelAnswer}
+                            >
+                                <span className="ai-model-answer-toggle-left">
+                                    <span className="ai-model-answer-icon" aria-hidden="true">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                            <path d="M9 18h6" />
+                                            <path d="M10 22h4" />
+                                            <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" />
+                                        </svg>
+                                    </span>
+                                    <span className="ai-model-answer-label">AI 모범 답안</span>
+                                </span>
+
+                                <span className="ai-model-answer-toggle-right">
+                                    <span>{showModelAnswer ? "접기" : "모범 답안 보기"}</span>
+                                    <svg
+                                        className={`ai-model-answer-chevron ${showModelAnswer ? "rotated" : ""}`}
+                                        width="16"
+                                        height="16"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <polyline points="6 9 12 15 18 9" />
+                                    </svg>
+                                </span>
+                            </button>
+                            {showModelAnswer && (
+                                <div
+                                    className="ai-model-answer-content markdown-body"
+                                    dangerouslySetInnerHTML={renderMarkdown(result.modelAnswer || "*모범 답안이 없습니다.*")}
+                                />
+                            )}
                         </div>
 
                         <div className="ai-publish-section">

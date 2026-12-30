@@ -1,12 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import type { Assignment } from "../types/assignment";
-import { marked } from "marked";
-import hljs from "highlight.js";
-import "highlight.js/styles/github-dark.css";
-
-marked.setOptions({
-    breaks: true,
-});
+import { renderMarkdown } from "../utils/markdown";
 
 type SubmitAssignmentModalProps = {
     assignment: Assignment;
@@ -24,12 +18,14 @@ const SubmitAssignmentModal: React.FC<SubmitAssignmentModalProps> = ({
     const [submitting, setSubmitting] = useState(false);
     const [showPreview, setShowPreview] = useState(false);
 
-    const [isMaximized, setIsMaximized] = useState(false);
+    const [isMaximized, setIsMaximized] = useState(true);
+    const defaultWidth = Math.min(1080, window.innerWidth - 48);
+    const defaultHeight = Math.min(780, window.innerHeight - 48);
     const prevSizeAndPos = useRef<{ width: number, height: number, x: number | null, y: number | null }>({
-        width: 1000,
-        height: 820,
-        x: null,
-        y: null
+        width: defaultWidth,
+        height: defaultHeight,
+        x: Math.max(24, (window.innerWidth - defaultWidth) / 2),
+        y: Math.max(24, (window.innerHeight - defaultHeight) / 2)
     });
 
     const handleToggleMaximize = () => {
@@ -51,8 +47,8 @@ const SubmitAssignmentModal: React.FC<SubmitAssignmentModalProps> = ({
     };
 
     const modalRef = useRef<HTMLDivElement>(null);
-    const [size, setSize] = useState({ width: 1000, height: 820 });
-    const [position, setPosition] = useState<{ x: number | null, y: number | null }>({ x: null, y: null });
+    const [size, setSize] = useState({ width: window.innerWidth, height: window.innerHeight });
+    const [position, setPosition] = useState<{ x: number | null, y: number | null }>({ x: 0, y: 0 });
     const dragInfo = useRef<{
         direction: string;
         startX: number;
@@ -69,13 +65,6 @@ const SubmitAssignmentModal: React.FC<SubmitAssignmentModalProps> = ({
             setPosition({ x: rect.left, y: rect.top });
         }
     }, [position.x]);
-
-    useEffect(() => {
-        const codeBlocks = document.querySelectorAll(".markdown-body pre code");
-        codeBlocks.forEach((block) => {
-            hljs.highlightElement(block as HTMLElement);
-        });
-    }, [content, isMaximized]);
 
     const handleResizeMouseDown = (e: React.MouseEvent, direction: string) => {
         if (isMaximized) return;
@@ -175,16 +164,6 @@ const SubmitAssignmentModal: React.FC<SubmitAssignmentModalProps> = ({
         document.addEventListener("mouseup", handleMouseUp);
     };
 
-    const renderMarkdown = (text: string) => {
-        try {
-            const rawMarkup = marked.parse(text) as string;
-            return { __html: rawMarkup };
-        } catch (e) {
-            console.error(e);
-            return { __html: text };
-        }
-    };
-
     const handleToolbarClick = (syntax: string, placeholder = "") => {
         const textarea = document.getElementById("assignment-textarea") as HTMLTextAreaElement;
         if (!textarea) return;
@@ -218,6 +197,45 @@ const SubmitAssignmentModal: React.FC<SubmitAssignmentModalProps> = ({
             textarea.focus();
             const newCursorPos = start + replacement.length;
             textarea.setSelectionRange(newCursorPos, newCursorPos);
+        }, 0);
+    };
+
+    const handleTextareaKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        if (e.key !== "Tab") return;
+        e.preventDefault();
+
+        const textarea = e.currentTarget;
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const value = textarea.value;
+        const indent = "    ";
+
+        if (e.shiftKey) {
+            const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+            let removeCount = 0;
+            if (value[lineStart] === "\t") {
+                removeCount = 1;
+            } else {
+                const match = value.slice(lineStart).match(/^ {1,4}/);
+                if (match) removeCount = match[0].length;
+            }
+            if (removeCount > 0) {
+                const newValue = value.slice(0, lineStart) + value.slice(lineStart + removeCount);
+                setContent(newValue);
+                setTimeout(() => {
+                    textarea.setSelectionRange(
+                        Math.max(lineStart, start - removeCount),
+                        Math.max(lineStart, end - removeCount)
+                    );
+                }, 0);
+            }
+            return;
+        }
+
+        const newValue = value.slice(0, start) + indent + value.slice(end);
+        setContent(newValue);
+        setTimeout(() => {
+            textarea.setSelectionRange(start + indent.length, start + indent.length);
         }, 0);
     };
 
@@ -277,12 +295,12 @@ const SubmitAssignmentModal: React.FC<SubmitAssignmentModalProps> = ({
                     </>
                 )}
 
-                <div 
-                    className="modal-header" 
-                    onMouseDown={handleHeaderMouseDown} 
-                    style={{ 
-                        cursor: isMaximized ? 'default' : 'move', 
-                        userSelect: 'none' 
+                <div
+                    className="modal-header submit-modal-header"
+                    onMouseDown={handleHeaderMouseDown}
+                    style={{
+                        cursor: isMaximized ? 'default' : 'move',
+                        userSelect: 'none'
                     }}
                 >
                     <div>
@@ -315,100 +333,104 @@ const SubmitAssignmentModal: React.FC<SubmitAssignmentModalProps> = ({
                     </div>
                 </div>
 
-                <div className="assignment-detail-box">
-                    <h3>{assignment.title}</h3>
-                    <p>{assignment.content}</p>
-                    <span>마감일: {assignment.due}</span>
-                </div>
-
-                <div className="modal-form modal-form-flex">
-                    <label className="modal-editor-label">
-                        {isSubmitted ? "제출한 내용" : "제출 내용"}
-                    </label>
-                    {isSubmitted ? (
-                        <div
-                            className="markdown-preview markdown-body submitted-markdown-preview"
-                            dangerouslySetInnerHTML={renderMarkdown(content || "*제출된 내용이 없습니다.*")}
-                        />
-                    ) : (
-                        <div className="markdown-editor-split">
-                            <div className="editor-left-pane">
-                                <div className="pane-header-container">
-                                    <span className="pane-header">작성하기</span>
-                                    <div className="markdown-toolbar">
-                                        <button type="button" onClick={() => handleToolbarClick("h1", "제목 1")} title="제목 1 (H1)">H1</button>
-                                        <button type="button" onClick={() => handleToolbarClick("h2", "제목 2")} title="제목 2 (H2)">H2</button>
-                                        <button type="button" onClick={() => handleToolbarClick("bold", "텍스트")} className="toolbar-bold" title="굵게 (Bold)">B</button>
-                                        <button type="button" onClick={() => handleToolbarClick("italic", "텍스트")} className="toolbar-italic" title="기울임 (Italic)">I</button>
-                                        <button type="button" onClick={() => handleToolbarClick("code", "코드")} title="인라인 코드">Code</button>
-                                        <button type="button" onClick={() => handleToolbarClick("codeblock", "// 코드 작성")} title="코드 블록">Code Block</button>
-                                        <button type="button" onClick={() => handleToolbarClick("link", "링크 텍스트")} title="하이퍼링크">Link</button>
-
-                                        <button
-                                            type="button"
-                                            className={`preview-toggle-btn ${showPreview ? 'active' : ''}`}
-                                            onClick={() => setShowPreview(!showPreview)}
-                                            title={showPreview ? "미리보기 숨기기" : "미리보기 보이기"}
-                                        >
-                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                                {showPreview ? (
-                                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
-                                                ) : (
-                                                    <>
-                                                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
-                                                        <line x1="1" y1="1" x2="23" y2="23"/>
-                                                    </>
-                                                )}
-                                            </svg>
-                                            {showPreview ? "미리보기 켬" : "미리보기 끔"}
-                                        </button>
-                                    </div>
-                                </div>
-                                <textarea
-                                    id="assignment-textarea"
-                                    placeholder="과제 답안을 마크다운(Markdown) 문법을 사용해 입력하세요."
-                                    value={content}
-                                    onChange={(e) => setContent(e.target.value)}
-                                />
-                            </div>
-                            {showPreview && (
-                                <div className="editor-right-pane">
-                                    <div className="pane-header-container">
-                                        <span className="pane-header">실시간 미리보기</span>
-                                    </div>
-                                    <div
-                                        className="markdown-preview markdown-body"
-                                        dangerouslySetInnerHTML={renderMarkdown(content || "*입력된 내용이 없습니다.*")}
-                                    />
-                                </div>
-                            )}
+                <div className="submit-workspace">
+                    <section className="submit-problem-pane">
+                        <div className="submit-problem-header">
+                            <span className="submit-pane-badge">과제 지문</span>
+                            <span className="submit-problem-due">마감일: {assignment.due}</span>
                         </div>
-                    )}
-                </div>
+                        <h3 className="submit-problem-title">{assignment.title}</h3>
+                        <div
+                            className="markdown-body submit-problem-body"
+                            dangerouslySetInnerHTML={renderMarkdown(assignment.content || "*과제 내용이 없습니다.*")}
+                        />
+                    </section>
 
-                {isSubmitted && (
-                    <div className="submission-result-section">
-                        {assignment.score !== null && assignment.score !== undefined ? (
-                            <div className="result-score-card">
-                                <span className="result-score-label">채점 점수</span>
-                                <span className="result-score-value">{assignment.score}점 / 100점</span>
+                    <section className="submit-editor-pane">
+                        {isSubmitted ? (
+                            <div className="submit-result-scroll">
+                                <div className="pane-header-container">
+                                    <span className="pane-header">제출한 내용</span>
+                                </div>
+                                <div
+                                    className="markdown-preview markdown-body submitted-markdown-preview"
+                                    dangerouslySetInnerHTML={renderMarkdown(content || "*제출된 내용이 없습니다.*")}
+                                />
+
+                                <div className="submission-result-section">
+                                    {assignment.score !== null && assignment.score !== undefined ? (
+                                        <div className="result-score-card">
+                                            <span className="result-score-label">채점 점수</span>
+                                            <span className="result-score-value">{assignment.score}점 / 100점</span>
+                                        </div>
+                                    ) : (
+                                        <div className="result-pending-card">
+                                            아직 채점되지 않았습니다.
+                                        </div>
+                                    )}
+
+                                    {assignment.feedback && (
+                                        <div className="result-feedback-card">
+                                            <span className="result-feedback-label">스터디장 피드백</span>
+                                            <p className="result-feedback-text">{assignment.feedback}</p>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                         ) : (
-                            <div className="result-pending-card">
-                                아직 채점되지 않았습니다.
+                            <div className="submit-editor-inner">
+                                <div className="pane-header-container">
+                                    <div className="submit-mode-tabs">
+                                        <button
+                                            type="button"
+                                            className={`submit-mode-tab ${!showPreview ? "active" : ""}`}
+                                            onClick={() => setShowPreview(false)}
+                                        >
+                                            작성하기
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className={`submit-mode-tab ${showPreview ? "active" : ""}`}
+                                            onClick={() => setShowPreview(true)}
+                                        >
+                                            미리보기
+                                        </button>
+                                    </div>
+
+                                    {!showPreview && (
+                                        <div className="markdown-toolbar">
+                                            <button type="button" onClick={() => handleToolbarClick("h1", "제목 1")} title="제목 1 (H1)">H1</button>
+                                            <button type="button" onClick={() => handleToolbarClick("h2", "제목 2")} title="제목 2 (H2)">H2</button>
+                                            <button type="button" onClick={() => handleToolbarClick("bold", "텍스트")} className="toolbar-bold" title="굵게 (Bold)">B</button>
+                                            <button type="button" onClick={() => handleToolbarClick("italic", "텍스트")} className="toolbar-italic" title="기울임 (Italic)">I</button>
+                                            <button type="button" onClick={() => handleToolbarClick("code", "코드")} title="인라인 코드">Code</button>
+                                            <button type="button" onClick={() => handleToolbarClick("codeblock", "// 코드 작성")} title="코드 블록">Code Block</button>
+                                            <button type="button" onClick={() => handleToolbarClick("link", "링크 텍스트")} title="하이퍼링크">Link</button>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {showPreview ? (
+                                    <div
+                                        className="markdown-preview markdown-body submit-preview-pane"
+                                        dangerouslySetInnerHTML={renderMarkdown(content || "*입력된 내용이 없습니다.*")}
+                                    />
+                                ) : (
+                                    <textarea
+                                        id="assignment-textarea"
+                                        className="submit-textarea"
+                                        placeholder="과제 답안을 마크다운(Markdown) 문법을 사용해 입력하세요."
+                                        value={content}
+                                        onChange={(e) => setContent(e.target.value)}
+                                        onKeyDown={handleTextareaKeyDown}
+                                    />
+                                )}
                             </div>
                         )}
+                    </section>
+                </div>
 
-                        {assignment.feedback && (
-                            <div className="result-feedback-card">
-                                <span className="result-feedback-label">스터디장 피드백</span>
-                                <p className="result-feedback-text">{assignment.feedback}</p>
-                            </div>
-                        )}
-                    </div>
-                )}
-
-                <div className="modal-actions">
+                <div className="submit-modal-footer">
                     {isSubmitted ? (
                         <button className="modal-submit-btn" onClick={handleClose}>
                             확인

@@ -1,11 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { marked } from "marked";
-import hljs from "highlight.js";
-import "highlight.js/styles/github-dark.css";
-
-marked.setOptions({
-    breaks: true,
-});
+import React, { useState } from "react";
+import { renderMarkdown } from "../utils/markdown";
 
 type ManualAssignmentModalProps = {
     onClose: () => void;
@@ -20,28 +14,11 @@ const ManualAssignmentModal: React.FC<ManualAssignmentModalProps> = ({
     const [content, setContent] = useState("");
     const [dueDate, setDueDate] = useState("");
     const [creating, setCreating] = useState(false);
-    const [isMaximized, setIsMaximized] = useState(false);
+    const [isMaximized, setIsMaximized] = useState(true);
     const [showPreview, setShowPreview] = useState(false);
 
     const handleToggleMaximize = () => {
         setIsMaximized(!isMaximized);
-    };
-
-    useEffect(() => {
-        const codeBlocks = document.querySelectorAll(".markdown-body pre code");
-        codeBlocks.forEach((block) => {
-            hljs.highlightElement(block as HTMLElement);
-        });
-    }, [content, showPreview]);
-
-    const renderMarkdown = (text: string) => {
-        try {
-            const rawMarkup = marked.parse(text) as string;
-            return { __html: rawMarkup };
-        } catch (e) {
-            console.error(e);
-            return { __html: text };
-        }
     };
 
     const handleToolbarClick = (syntax: string, placeholder = "") => {
@@ -77,6 +54,45 @@ const ManualAssignmentModal: React.FC<ManualAssignmentModalProps> = ({
             textarea.focus();
             const newCursorPos = start + replacement.length;
             textarea.setSelectionRange(newCursorPos, newCursorPos);
+        }, 0);
+    };
+
+    const handleTextareaKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        if (e.key !== "Tab") return;
+        e.preventDefault();
+
+        const textarea = e.currentTarget;
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const value = textarea.value;
+        const indent = "    ";
+
+        if (e.shiftKey) {
+            const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+            let removeCount = 0;
+            if (value[lineStart] === "\t") {
+                removeCount = 1;
+            } else {
+                const match = value.slice(lineStart).match(/^ {1,4}/);
+                if (match) removeCount = match[0].length;
+            }
+            if (removeCount > 0) {
+                const newValue = value.slice(0, lineStart) + value.slice(lineStart + removeCount);
+                setContent(newValue);
+                setTimeout(() => {
+                    textarea.setSelectionRange(
+                        Math.max(lineStart, start - removeCount),
+                        Math.max(lineStart, end - removeCount)
+                    );
+                }, 0);
+            }
+            return;
+        }
+
+        const newValue = value.slice(0, start) + indent + value.slice(end);
+        setContent(newValue);
+        setTimeout(() => {
+            textarea.setSelectionRange(start + indent.length, start + indent.length);
         }, 0);
     };
 
@@ -199,7 +215,7 @@ const ManualAssignmentModal: React.FC<ManualAssignmentModalProps> = ({
                                                     </>
                                                 )}
                                             </svg>
-                                            {showPreview ? "미리보기 켬" : "미리보기 끔"}
+                                            미리보기
                                         </button>
                                     </div>
                                 </div>
@@ -208,6 +224,7 @@ const ManualAssignmentModal: React.FC<ManualAssignmentModalProps> = ({
                                     placeholder="과제 내용을 마크다운(Markdown) 문법을 사용해 입력하세요."
                                     value={content}
                                     onChange={(e) => setContent(e.target.value)}
+                                    onKeyDown={handleTextareaKeyDown}
                                 />
                             </div>
                             {showPreview && (

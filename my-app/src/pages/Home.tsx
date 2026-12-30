@@ -317,7 +317,8 @@ const Home: React.FC = () => {
         const user = savedUser ? JSON.parse(savedUser) : null;
 
         const currentLeaderGroup = leaderData.find((g) => g.studyGroupId === selectedStudy.id);
-        const totalAssignments = currentLeaderGroup ? currentLeaderGroup.assignmentGroups.length : 0;
+        const leaderAssignmentCount = currentLeaderGroup ? currentLeaderGroup.assignmentGroups.length : 0;
+        const totalAssignments = Math.max(selectedAssignments.length, leaderAssignmentCount);
 
         return selectedStudy.participants.map((member) => {
             const isCreator = member.name === selectedStudy.creatorName;
@@ -402,7 +403,7 @@ const Home: React.FC = () => {
             dueDate,
         });
 
-        showToast(`${result.message}\n마감일: ${result.dueDate}`);
+        showToast(`${result.message}\n마감일: ${result.dueDate || dueDate}`);
 
         await fetchMyAssignments();
         await fetchLeaderAssignments();
