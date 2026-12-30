@@ -263,7 +263,7 @@ const SubmitAssignmentModal: React.FC<SubmitAssignmentModalProps> = ({
                     left: position.x !== null ? `${position.x}px` : 'auto',
                     top: position.y !== null ? `${position.y}px` : 'auto',
                     margin: position.x !== null ? 0 : 'auto',
-                    borderRadius: isMaximized ? '0' : '24px',
+                    borderRadius: isMaximized ? '0' : 'var(--radius-xl)',
                 }}
                 onClick={(e) => e.stopPropagation()}
             >
@@ -292,25 +292,12 @@ const SubmitAssignmentModal: React.FC<SubmitAssignmentModalProps> = ({
                         <h2>{isSubmitted ? "과제 결과 확인" : "과제 제출"}</h2>
                     </div>
 
-                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                        <button 
-                            type="button" 
-                            className="modal-max-btn" 
+                    <div className="modal-header-actions">
+                        <button
+                            type="button"
+                            className="modal-max-btn"
                             onClick={handleToggleMaximize}
                             title={isMaximized ? "이전 크기로 복원" : "전체화면"}
-                            style={{
-                                width: "36px",
-                                height: "36px",
-                                borderRadius: "12px",
-                                background: "#f3f4f6",
-                                color: "#4b5563",
-                                border: "none",
-                                display: "flex",
-                                justifyContent: "center",
-                                alignItems: "center",
-                                cursor: "pointer",
-                                transition: "all 0.2s ease"
-                            }}
                         >
                             {isMaximized ? (
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -334,50 +321,34 @@ const SubmitAssignmentModal: React.FC<SubmitAssignmentModalProps> = ({
                     <span>마감일: {assignment.due}</span>
                 </div>
 
-                <div className="modal-form" style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1, minHeight: 0 }}>
-                    <label style={{ display: 'block', marginBottom: '4px' }}>
+                <div className="modal-form modal-form-flex">
+                    <label className="modal-editor-label">
                         {isSubmitted ? "제출한 내용" : "제출 내용"}
                     </label>
                     {isSubmitted ? (
-                        <div 
-                            className="markdown-preview markdown-body"
-                            style={{ maxHeight: '400px', backgroundColor: '#f8f9fa' }}
+                        <div
+                            className="markdown-preview markdown-body submitted-markdown-preview"
                             dangerouslySetInnerHTML={renderMarkdown(content || "*제출된 내용이 없습니다.*")}
                         />
                     ) : (
                         <div className="markdown-editor-split">
                             <div className="editor-left-pane">
-                                <div className="pane-header-container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: '34px', marginBottom: '8px' }}>
+                                <div className="pane-header-container">
                                     <span className="pane-header">작성하기</span>
-                                    <div className="markdown-toolbar" style={{ display: 'flex', alignItems: 'center' }}>
+                                    <div className="markdown-toolbar">
                                         <button type="button" onClick={() => handleToolbarClick("h1", "제목 1")} title="제목 1 (H1)">H1</button>
                                         <button type="button" onClick={() => handleToolbarClick("h2", "제목 2")} title="제목 2 (H2)">H2</button>
-                                        <button type="button" onClick={() => handleToolbarClick("bold", "텍스트")} style={{ fontWeight: 'bold' }} title="굵게 (Bold)">B</button>
-                                        <button type="button" onClick={() => handleToolbarClick("italic", "텍스트")} style={{ fontStyle: 'italic' }} title="기울임 (Italic)">I</button>
+                                        <button type="button" onClick={() => handleToolbarClick("bold", "텍스트")} className="toolbar-bold" title="굵게 (Bold)">B</button>
+                                        <button type="button" onClick={() => handleToolbarClick("italic", "텍스트")} className="toolbar-italic" title="기울임 (Italic)">I</button>
                                         <button type="button" onClick={() => handleToolbarClick("code", "코드")} title="인라인 코드">Code</button>
                                         <button type="button" onClick={() => handleToolbarClick("codeblock", "// 코드 작성")} title="코드 블록">Code Block</button>
                                         <button type="button" onClick={() => handleToolbarClick("link", "링크 텍스트")} title="하이퍼링크">Link</button>
 
-                                        <button 
-                                            type="button" 
+                                        <button
+                                            type="button"
                                             className={`preview-toggle-btn ${showPreview ? 'active' : ''}`}
-                                            onClick={() => setShowPreview(!showPreview)} 
+                                            onClick={() => setShowPreview(!showPreview)}
                                             title={showPreview ? "미리보기 숨기기" : "미리보기 보이기"}
-                                            style={{
-                                                marginLeft: '8px',
-                                                background: showPreview ? '#eef2ff' : '#ffffff',
-                                                color: showPreview ? '#4f46e5' : '#4b5563',
-                                                borderColor: showPreview ? '#c7d2fe' : '#d1d5db',
-                                                padding: '4px 8px',
-                                                fontSize: '0.78rem',
-                                                fontWeight: 'bold',
-                                                border: '1px solid',
-                                                borderRadius: '4px',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                gap: '4px',
-                                                cursor: 'pointer'
-                                            }}
                                         >
                                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                                 {showPreview ? (
@@ -402,10 +373,10 @@ const SubmitAssignmentModal: React.FC<SubmitAssignmentModalProps> = ({
                             </div>
                             {showPreview && (
                                 <div className="editor-right-pane">
-                                    <div className="pane-header-container" style={{ display: 'flex', alignItems: 'center', height: '34px', marginBottom: '8px' }}>
+                                    <div className="pane-header-container">
                                         <span className="pane-header">실시간 미리보기</span>
                                     </div>
-                                    <div 
+                                    <div
                                         className="markdown-preview markdown-body"
                                         dangerouslySetInnerHTML={renderMarkdown(content || "*입력된 내용이 없습니다.*")}
                                     />
@@ -416,22 +387,22 @@ const SubmitAssignmentModal: React.FC<SubmitAssignmentModalProps> = ({
                 </div>
 
                 {isSubmitted && (
-                    <div style={{ marginTop: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    <div className="submission-result-section">
                         {assignment.score !== null && assignment.score !== undefined ? (
-                            <div style={{ backgroundColor: '#e6f4ea', border: '1px solid #137333', padding: '12px', borderRadius: '6px' }}>
-                                <span style={{ fontWeight: 'bold', color: '#137333', display: 'block', fontSize: '13px', marginBottom: '4px' }}>채점 점수</span>
-                                <span style={{ fontSize: '18px', fontWeight: 'bold', color: '#137333' }}>{assignment.score}점 / 100점</span>
+                            <div className="result-score-card">
+                                <span className="result-score-label">채점 점수</span>
+                                <span className="result-score-value">{assignment.score}점 / 100점</span>
                             </div>
                         ) : (
-                            <div style={{ backgroundColor: '#f1f3f4', border: '1px solid #dadce0', padding: '12px', borderRadius: '6px' }}>
-                                <span style={{ fontWeight: 'bold', color: '#5f6368', fontSize: '13px' }}>아직 채점되지 않았습니다.</span>
+                            <div className="result-pending-card">
+                                아직 채점되지 않았습니다.
                             </div>
                         )}
 
                         {assignment.feedback && (
-                            <div style={{ backgroundColor: '#f8f9fa', borderLeft: '4px solid #1a73e8', padding: '12px', borderRadius: '6px' }}>
-                                <span style={{ fontWeight: 'bold', color: '#1a73e8', display: 'block', fontSize: '13px', marginBottom: '4px' }}>스터디장 피드백</span>
-                                <p style={{ margin: 0, color: '#5f6368', fontSize: '13px', whiteSpace: 'pre-wrap' }}>{assignment.feedback}</p>
+                            <div className="result-feedback-card">
+                                <span className="result-feedback-label">스터디장 피드백</span>
+                                <p className="result-feedback-text">{assignment.feedback}</p>
                             </div>
                         )}
                     </div>

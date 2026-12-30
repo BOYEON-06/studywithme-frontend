@@ -142,15 +142,13 @@ const ChatPanel: React.FC<ChatPanelProps> = ({ selectedStudy, onClose }) => {
                     right: 0;
                     width: 380px;
                     height: 100vh;
-                    background: rgba(255, 255, 255, 0.85);
-                    backdrop-filter: blur(20px);
-                    -webkit-backdrop-filter: blur(20px);
-                    box-shadow: -5px 0 25px rgba(0, 0, 0, 0.08);
+                    background: var(--bg-surface);
+                    box-shadow: var(--shadow-modal);
                     z-index: 1000;
                     display: flex;
                     flex-direction: column;
-                    border-left: 1px solid rgba(255, 255, 255, 0.4);
-                    animation: slideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+                    border-left: 1px solid var(--border-default);
+                    animation: slideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
                 }
 
                 @keyframes slideIn {
@@ -159,47 +157,59 @@ const ChatPanel: React.FC<ChatPanelProps> = ({ selectedStudy, onClose }) => {
                 }
 
                 .chat-header {
-                    padding: 20px;
-                    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+                    padding: 18px 20px;
+                    border-bottom: 1px solid var(--border-default);
                     display: flex;
                     justify-content: space-between;
                     align-items: center;
-                    background: rgba(255, 255, 255, 0.4);
+                    background: var(--bg-surface);
                 }
 
                 .chat-header h2 {
-                    font-size: 17px;
+                    font-size: var(--text-h3);
                     margin: 0;
-                    color: #111;
-                    font-weight: 700;
+                    color: var(--text-primary);
+                    font-weight: 600;
+                    letter-spacing: -0.015em;
                 }
 
-                .chat-header p {
-                    font-size: 12px;
+                .chat-connection-text {
+                    display: flex;
+                    align-items: center;
+                    font-size: var(--text-caption);
                     margin: 4px 0 0 0;
-                    color: #666;
+                    color: var(--text-muted);
+                    font-weight: 500;
                 }
 
                 .close-chat-btn {
-                    background: none;
+                    width: 32px;
+                    height: 32px;
+                    border-radius: var(--radius-lg);
+                    background: transparent;
                     border: none;
-                    font-size: 24px;
+                    font-size: 20px;
                     cursor: pointer;
-                    color: #999;
-                    transition: color 0.2s;
+                    color: var(--text-muted);
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    transition: background var(--transition-fast), color var(--transition-fast);
                 }
 
                 .close-chat-btn:hover {
-                    color: #333;
+                    background: var(--bg-subtle);
+                    color: var(--text-primary);
                 }
 
                 .chat-messages {
                     flex: 1;
                     overflow-y: auto;
                     padding: 20px;
+                    background: var(--bg-canvas);
                     display: flex;
                     flex-direction: column;
-                    gap: 16px;
+                    gap: 14px;
                 }
 
                 .message-row {
@@ -219,19 +229,17 @@ const ChatPanel: React.FC<ChatPanelProps> = ({ selectedStudy, onClose }) => {
                 }
 
                 .sender-avatar {
-                    width: 32px;
-                    height: 32px;
-                    border-radius: 50%;
-                    background: #e8f0fe;
-                    color: #1a73e8;
+                    width: 30px;
+                    height: 30px;
+                    border-radius: var(--radius-full);
+                    background: var(--bg-dark-surface);
+                    color: #ffffff;
                     display: flex;
                     justify-content: center;
                     align-items: center;
-                    font-size: 12px;
-                    font-weight: 700;
-                    border: 1px solid rgba(26, 115, 232, 0.15);
+                    font-size: var(--text-caption);
+                    font-weight: 600;
                     flex-shrink: 0;
-                    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
                 }
 
                 .message-bubble-wrapper {
@@ -248,119 +256,138 @@ const ChatPanel: React.FC<ChatPanelProps> = ({ selectedStudy, onClose }) => {
                 }
 
                 .message-sender {
-                    font-size: 11px;
-                    color: #5f6368;
+                    font-size: var(--text-caption);
+                    color: var(--text-secondary);
                     margin-bottom: 4px;
-                    font-weight: 700;
+                    font-weight: 600;
                 }
 
                 .message-bubble {
                     padding: 10px 14px;
-                    border-radius: 14px;
-                    font-size: 13px;
+                    border-radius: var(--radius-xl);
+                    font-size: var(--text-body);
                     line-height: 1.5;
-                    word-break: break-all;
-                    font-weight: 500;
+                    word-break: break-word;
+                    font-weight: 400;
                 }
 
                 .message-row.mine .message-bubble {
-                    background: #6366f1;
-                    color: #fff;
-                    border-top-right-radius: 2px;
-                    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+                    background: var(--color-primary);
+                    color: #ffffff;
+                    border-top-right-radius: 4px;
                 }
 
                 .message-row.others .message-bubble {
-                    background: #f3f4f6;
-                    color: #1f2937;
-                    border-top-left-radius: 2px;
-                    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.01);
-                    border: 1px solid #e5e7eb;
+                    background: var(--bg-surface);
+                    color: var(--text-primary);
+                    border-top-left-radius: 4px;
+                    border: 1px solid var(--border-default);
+                    box-shadow: var(--shadow-card);
                 }
 
                 .message-meta {
-                    font-size: 10px;
-                    color: #9ca3af;
+                    font-size: 11px;
+                    color: var(--text-muted);
                     margin-top: 4px;
                     font-weight: 500;
                 }
 
                 .chat-input-bar {
-                    padding: 16px 20px;
-                    border-top: 1px solid rgba(0, 0, 0, 0.06);
-                    background: rgba(255, 255, 255, 0.6);
+                    padding: 14px 16px;
+                    border-top: 1px solid var(--border-default);
+                    background: var(--bg-surface);
                     display: flex;
-                    gap: 10px;
+                    align-items: center;
+                    gap: 8px;
                 }
 
                 .chat-input {
                     flex: 1;
-                    padding: 10px 14px;
-                    border: 1px solid #dadce0;
-                    border-radius: 20px;
-                    font-size: 13px;
-                    background: #fff;
+                    height: 40px;
+                    padding: 0 14px;
+                    border: 1px solid var(--border-default);
+                    border-radius: var(--radius-lg);
+                    font-size: var(--text-body);
+                    background: var(--bg-canvas);
+                    color: var(--text-primary);
                     outline: none;
-                    transition: border-color 0.2s;
+                    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+                }
+
+                .chat-input::placeholder {
+                    color: var(--text-muted);
                 }
 
                 .chat-input:focus {
-                    border-color: #1a73e8;
+                    background: var(--bg-surface);
+                    border-color: var(--color-primary);
+                    box-shadow: var(--focus-ring);
+                }
+
+                .chat-input:disabled {
+                    opacity: 0.6;
+                    cursor: not-allowed;
                 }
 
                 .chat-send-btn {
-                    width: 36px;
-                    height: 36px;
-                    border-radius: 50%;
-                    background: #1a73e8;
-                    color: #fff;
+                    width: 40px;
+                    height: 40px;
+                    border-radius: var(--radius-lg);
+                    background: var(--color-primary);
+                    color: #ffffff;
                     border: none;
                     cursor: pointer;
-                    display: flex;
+                    display: inline-flex;
                     justify-content: center;
                     align-items: center;
-                    font-size: 14px;
-                    transition: background 0.2s, transform 0.1s;
+                    flex-shrink: 0;
+                    transition: background var(--transition-fast), transform var(--transition-fast);
                 }
 
-                .chat-send-btn:hover {
-                    background: #1557b0;
+                .chat-send-btn:hover:not(:disabled) {
+                    background: var(--color-primary-hover);
                 }
 
-                .chat-send-btn:active {
-                    transform: scale(0.95);
+                .chat-send-btn:active:not(:disabled) {
+                    transform: scale(0.96);
+                }
+
+                .chat-send-btn:disabled {
+                    background: var(--bg-subtle);
+                    color: var(--text-muted);
+                    cursor: not-allowed;
                 }
 
                 .connection-status {
                     display: inline-block;
-                    width: 8px;
-                    height: 8px;
-                    border-radius: 50%;
+                    width: 7px;
+                    height: 7px;
+                    border-radius: var(--radius-full);
                     margin-right: 6px;
                 }
 
                 .connection-status.online {
-                    background-color: #34a853;
-                    box-shadow: 0 0 0 0 rgba(52, 168, 83, 0.7);
-                    animation: pulseOnline 1.6s infinite;
+                    background-color: var(--color-success);
+                    box-shadow: 0 0 0 0 rgba(21, 128, 61, 0.5);
+                    animation: pulseOnline 1.8s infinite;
                 }
 
                 .connection-status.offline {
-                    background-color: #ea4335;
+                    background-color: var(--color-danger-solid);
                 }
 
                 @keyframes pulseOnline {
                     0% {
                         transform: scale(0.95);
-                        box-shadow: 0 0 0 0 rgba(52, 168, 83, 0.7);
+                        box-shadow: 0 0 0 0 rgba(21, 128, 61, 0.5);
                     }
                     70% {
                         transform: scale(1);
-                        box-shadow: 0 0 0 6px rgba(52, 168, 83, 0);
+                        box-shadow: 0 0 0 5px rgba(21, 128, 61, 0);
                     }
                     100% {
                         transform: scale(0.95);
-                        box-shadow: 0 0 0 0 rgba(52, 168, 83, 0);
+                        box-shadow: 0 0 0 0 rgba(21, 128, 61, 0);
                     }
                 }
             `}</style>
@@ -369,12 +396,12 @@ const ChatPanel: React.FC<ChatPanelProps> = ({ selectedStudy, onClose }) => {
                 <div className="chat-header">
                     <div>
                         <h2>{selectedStudy.name} 대화방</h2>
-                        <p style={{ display: 'flex', alignItems: 'center' }}>
+                        <p className="chat-connection-text">
                             <span className={`connection-status ${connected ? "online" : "offline"}`} />
                             {connected ? "실시간 연결됨" : "연결 시도 중..."}
                         </p>
                     </div>
-                    <button className="close-chat-btn" onClick={onClose}>
+                    <button className="close-chat-btn" onClick={onClose} aria-label="채팅 닫기">
                         ×
                     </button>
                 </div>
@@ -413,8 +440,11 @@ const ChatPanel: React.FC<ChatPanelProps> = ({ selectedStudy, onClose }) => {
                         onKeyDown={handleKeyDown}
                         disabled={!connected}
                     />
-                    <button className="chat-send-btn" onClick={handleSend} disabled={!connected}>
-                        ➔
+                    <button className="chat-send-btn" onClick={handleSend} disabled={!connected} aria-label="메시지 전송">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13" />
+                            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                        </svg>
                     </button>
                 </div>
             </div>

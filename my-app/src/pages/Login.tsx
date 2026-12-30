@@ -99,18 +99,30 @@ function Login() {
     return (
         <div className="login-page">
             <form className="login-card" onSubmit={handleSubmit}>
-                <p className="login-label">Login or Sign up</p>
+                <div className="login-brand">
+                    <span className="login-logo">S</span>
+                    <p className="login-label">Login or Sign up</p>
+                </div>
                 <h1 className="login-title">SwitMe</h1>
+                <p className="login-subtitle">
+                    {step === 1
+                        ? "이름을 입력하여 스터디 워크스페이스를 시작하세요."
+                        : isNewMember
+                        ? "새 계정의 비밀번호를 설정하세요."
+                        : "비밀번호를 입력하여 로그인하세요."}
+                </p>
 
                 {step === 1 ? (
                     <>
-                        <input
-                            type="text"
-                            placeholder="이름을 입력하세요"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            className="login-input"
-                        />
+                        <div className="login-fields">
+                            <input
+                                type="text"
+                                placeholder="이름을 입력하세요"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                className="login-input"
+                            />
+                        </div>
                         <button className="login-button" type="submit" disabled={loading}>
                             {loading ? "처리 중..." : "Continue"}
                         </button>
@@ -118,7 +130,12 @@ function Login() {
                 ) : (
                     <>
                         <div className="user-info-row">
-                            <span className="user-name-badge">{name}</span>
+                            <div className="user-info-identity">
+                                <span className="user-info-avatar">
+                                    {name ? name[0] : "U"}
+                                </span>
+                                <span className="user-name-badge">{name}</span>
+                            </div>
                             <button type="button" className="back-button" onClick={handleGoBack}>
                                 이름 수정
                             </button>
@@ -134,46 +151,48 @@ function Login() {
                             </p>
                         )}
 
-                        <div className="password-input-container">
-                            <input
-                                type={showPassword ? "text" : "password"}
-                                placeholder={
-                                    isNewMember
-                                        ? "새 비밀번호를 입력하세요"
-                                        : "비밀번호를 입력하세요"
-                                }
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                className="login-input"
-                                autoFocus
-                            />
-                            <button
-                                type="button"
-                                className="password-toggle-button"
-                                onClick={() => setShowPassword(!showPassword)}
-                            >
-                                {showPassword ? "숨기기" : "보기"}
-                            </button>
-                        </div>
-
-                        {isNewMember && (
+                        <div className="login-fields">
                             <div className="password-input-container">
                                 <input
-                                    type={showConfirmPassword ? "text" : "password"}
-                                    placeholder="비밀번호를 한 번 더 입력하세요"
-                                    value={confirmPassword}
-                                    onChange={(e) => setConfirmPassword(e.target.value)}
+                                    type={showPassword ? "text" : "password"}
+                                    placeholder={
+                                        isNewMember
+                                            ? "새 비밀번호를 입력하세요"
+                                            : "비밀번호를 입력하세요"
+                                    }
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
                                     className="login-input"
+                                    autoFocus
                                 />
                                 <button
                                     type="button"
                                     className="password-toggle-button"
-                                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                    onClick={() => setShowPassword(!showPassword)}
                                 >
-                                    {showConfirmPassword ? "숨기기" : "보기"}
+                                    {showPassword ? "숨기기" : "보기"}
                                 </button>
                             </div>
-                        )}
+
+                            {isNewMember && (
+                                <div className="password-input-container">
+                                    <input
+                                        type={showConfirmPassword ? "text" : "password"}
+                                        placeholder="비밀번호를 한 번 더 입력하세요"
+                                        value={confirmPassword}
+                                        onChange={(e) => setConfirmPassword(e.target.value)}
+                                        className="login-input"
+                                    />
+                                    <button
+                                        type="button"
+                                        className="password-toggle-button"
+                                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                    >
+                                        {showConfirmPassword ? "숨기기" : "보기"}
+                                    </button>
+                                </div>
+                            )}
+                        </div>
 
                         <button className="login-button" type="submit" disabled={loading}>
                             {loading

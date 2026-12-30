@@ -16,7 +16,7 @@ const Header: React.FC<HeaderProps> = ({
 
     return (
         <header className="topbar">
-            <div>
+            <div className="topbar-title-group">
                 <p className="topbar-path">
                     내 스터디 / {selectedStudy ? selectedStudy.name : "선택된 스터디 없음"}
                 </p>
@@ -27,7 +27,7 @@ const Header: React.FC<HeaderProps> = ({
             {isLeader && (
                 <div className="topbar-actions">
                     <button
-                        className="top-btn primary"
+                        className="top-btn secondary"
                         onClick={onOpenManualAssignmentModal}
                     >
                         수동 과제 출제

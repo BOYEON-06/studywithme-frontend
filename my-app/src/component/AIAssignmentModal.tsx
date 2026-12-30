@@ -177,25 +177,12 @@ const AIAssignmentModal: React.FC<AIAssignmentModalProps> = ({
                         <h2>AI 과제 출제</h2>
                     </div>
 
-                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                        <button 
-                            type="button" 
-                            className="modal-max-btn" 
+                    <div className="modal-header-actions">
+                        <button
+                            type="button"
+                            className="modal-max-btn"
                             onClick={handleToggleMaximize}
                             title={isMaximized ? "이전 크기로 복원" : "전체화면"}
-                            style={{
-                                width: "36px",
-                                height: "36px",
-                                borderRadius: "12px",
-                                background: "#f3f4f6",
-                                color: "#4b5563",
-                                border: "none",
-                                display: "flex",
-                                justifyContent: "center",
-                                alignItems: "center",
-                                cursor: "pointer",
-                                transition: "all 0.2s ease"
-                            }}
                         >
                             {isMaximized ? (
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -291,41 +278,26 @@ const AIAssignmentModal: React.FC<AIAssignmentModalProps> = ({
                             </label>
                         </div>
 
-                         <div className="ai-result-section" style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+                        <div className="ai-result-section ai-result-section-editor">
                             <strong>과제 내용</strong>
-                            <div className="markdown-editor-split" style={{ height: '400px', marginTop: '8px', marginBottom: '12px' }}>
+                            <div className="markdown-editor-split fixed-height">
                                 <div className="editor-left-pane">
-                                    <div className="pane-header-container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: '34px', marginBottom: '8px' }}>
+                                    <div className="pane-header-container">
                                         <span className="pane-header">작성하기</span>
-                                        <div className="markdown-toolbar" style={{ display: 'flex', alignItems: 'center' }}>
+                                        <div className="markdown-toolbar">
                                             <button type="button" onClick={() => handleToolbarClick("h1", "제목 1")} title="제목 1 (H1)">H1</button>
                                             <button type="button" onClick={() => handleToolbarClick("h2", "제목 2")} title="제목 2 (H2)">H2</button>
-                                            <button type="button" onClick={() => handleToolbarClick("bold", "텍스트")} style={{ fontWeight: 'bold' }} title="굵게 (Bold)">B</button>
-                                            <button type="button" onClick={() => handleToolbarClick("italic", "텍스트")} style={{ fontStyle: 'italic' }} title="기울임 (Italic)">I</button>
+                                            <button type="button" onClick={() => handleToolbarClick("bold", "텍스트")} className="toolbar-bold" title="굵게 (Bold)">B</button>
+                                            <button type="button" onClick={() => handleToolbarClick("italic", "텍스트")} className="toolbar-italic" title="기울임 (Italic)">I</button>
                                             <button type="button" onClick={() => handleToolbarClick("code", "코드")} title="인라인 코드">Code</button>
                                             <button type="button" onClick={() => handleToolbarClick("codeblock", "// 코드 작성")} title="코드 블록">Code Block</button>
                                             <button type="button" onClick={() => handleToolbarClick("link", "링크 텍스트")} title="하이퍼링크">Link</button>
 
-                                            <button 
-                                                type="button" 
+                                            <button
+                                                type="button"
                                                 className={`preview-toggle-btn ${showPreview ? 'active' : ''}`}
-                                                onClick={() => setShowPreview(!showPreview)} 
+                                                onClick={() => setShowPreview(!showPreview)}
                                                 title={showPreview ? "미리보기 숨기기" : "미리보기 보이기"}
-                                                style={{
-                                                    marginLeft: '8px',
-                                                    background: showPreview ? '#eef2ff' : '#ffffff',
-                                                    color: showPreview ? '#4f46e5' : '#4b5563',
-                                                    borderColor: showPreview ? '#c7d2fe' : '#d1d5db',
-                                                    padding: '4px 8px',
-                                                    fontSize: '0.78rem',
-                                                    fontWeight: 'bold',
-                                                    border: '1px solid',
-                                                    borderRadius: '4px',
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                    gap: '4px',
-                                                    cursor: 'pointer'
-                                                }}
                                             >
                                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                                     {showPreview ? (
@@ -346,18 +318,16 @@ const AIAssignmentModal: React.FC<AIAssignmentModalProps> = ({
                                         placeholder="과제 내용을 마크다운(Markdown) 문법을 사용해 입력하세요."
                                         value={editedContent}
                                         onChange={(e) => setEditedContent(e.target.value)}
-                                        style={{ height: 'calc(100% - 42px)', resize: 'none' }}
                                     />
                                 </div>
                                 {showPreview && (
                                     <div className="editor-right-pane">
-                                        <div className="pane-header-container" style={{ display: 'flex', alignItems: 'center', height: '34px', marginBottom: '8px' }}>
+                                        <div className="pane-header-container">
                                             <span className="pane-header">실시간 미리보기</span>
                                         </div>
-                                        <div 
+                                        <div
                                             className="markdown-preview markdown-body"
                                             dangerouslySetInnerHTML={renderMarkdown(editedContent || "*입력된 내용이 없습니다.*")}
-                                            style={{ height: 'calc(100% - 42px)', overflowY: 'auto' }}
                                         />
                                     </div>
                                 )}

@@ -27,7 +27,6 @@ import Sidebar from "../component/Sidebar";
 import Header from "../component/Header";
 import HeroSection from "../component/HeroSection";
 import AssignmentSection from "../component/AssignmentSection";
-import TodoSection from "../component/TodoSection";
 import NoticeSection from "../component/NoticeSection";
 import ScheduleSection from "../component/ScheduleSection";
 import CreateStudyModal from "../component/CreateStudyModal";
@@ -267,41 +266,7 @@ const Home: React.FC = () => {
             })
         : [];
 
-    let progressRate = 0;
 
-    if (selectedStudy) {
-        if (selectedStudy.role === "스터디장") {
-            const currentLeaderGroup = leaderData.find(g => g.studyGroupId === selectedStudy.id);
-            if (currentLeaderGroup && currentLeaderGroup.assignmentGroups.length > 0) {
-                const allSubmitterIds = new Set<number>();
-                let totalSubmissionsCount = 0;
-                currentLeaderGroup.assignmentGroups.forEach(group => {
-                    totalSubmissionsCount += group.submissions.length;
-                    group.submissions.forEach(sub => {
-                        allSubmitterIds.add(sub.memberId);
-                    });
-                });
-                const totalMembers = allSubmitterIds.size;
-                const totalAssignments = currentLeaderGroup.assignmentGroups.length;
-                
-                if (totalMembers > 0 && totalAssignments > 0) {
-                    progressRate = Math.round((totalSubmissionsCount / (totalAssignments * totalMembers)) * 100);
-                } else {
-                    progressRate = 100;
-                }
-            } else {
-                progressRate = 100;
-            }
-        } else {
-            const submittedCount = selectedAssignments.filter(
-                (assignment) => assignment.status === "제출완료"
-            ).length;
-            
-            progressRate = selectedAssignments.length > 0
-                ? Math.round((submittedCount / selectedAssignments.length) * 100)
-                : 100;
-        }
-    }
 
     const handleCreateStudy = async (title: string, description: string) => {
         const result = await createStudy({
@@ -548,7 +513,7 @@ const Home: React.FC = () => {
                 <HeroSection
                     selectedStudy={selectedStudy}
                     assignmentCount={selectedAssignments.length}
-                    progressRate={progressRate}
+                    todos={todos}
                     onCopyInviteCode={handleShareInviteCode}
                     onOpenManageMembers={() => setIsManageMembersModalOpen(true)}
                     onDeleteStudy={() => setIsDeleteConfirmOpen(true)}
@@ -565,9 +530,10 @@ const Home: React.FC = () => {
                         members={getMembersWithProgress()}
                     />
 
-                    <TodoSection todos={todos} />
-                    <NoticeSection notices={notices} />
-                    <ScheduleSection schedules={schedules} />
+                    <div className="content-side-column">
+                        <NoticeSection notices={notices} />
+                        <ScheduleSection schedules={schedules} />
+                    </div>
                 </section>
             </main>
 
@@ -646,7 +612,7 @@ const Home: React.FC = () => {
                     onCancel={() => setIsDeleteConfirmOpen(false)}
                 />
             )}
-            <div style={{ display: 'none' }}>{leaderData.length}</div>
+            <div className="hidden-counter">{leaderData.length}</div>
 
             {/* 실시간 채팅 플로팅 버튼 및 사이드 패널 마운트 */}
             {selectedStudy && (
@@ -654,27 +620,12 @@ const Home: React.FC = () => {
                     <button
                         className="floating-chat-btn"
                         onClick={() => setIsChatOpen(!isChatOpen)}
-                        style={{
-                            position: "fixed",
-                            bottom: "30px",
-                            right: "30px",
-                            width: "60px",
-                            height: "60px",
-                            borderRadius: "50%",
-                            background: "#1a73e8",
-                            color: "white",
-                            border: "none",
-                            boxShadow: "0 4px 16px rgba(26,115,232,0.3)",
-                            cursor: "pointer",
-                            zIndex: 999,
-                            display: "flex",
-                            justifyContent: "center",
-                            alignItems: "center",
-                            fontSize: "24px",
-                            transition: "all 0.2s ease"
-                        }}
+                        aria-label="실시간 채팅 열기"
+                        title="실시간 채팅"
                     >
-                        💬
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                        </svg>
                     </button>
                     {isChatOpen && (
                         <ChatPanel

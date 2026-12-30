@@ -13,7 +13,10 @@ const NoticeSection: React.FC<NoticeSectionProps> = ({ notices }) => {
 
             <ul className="notice-list">
                 {notices.map((notice, index) => (
-                    <li key={index}>{notice}</li>
+                    <li className="notice-item" key={index}>
+                        <span className="notice-dot" aria-hidden="true" />
+                        <span>{notice}</span>
+                    </li>
                 ))}
             </ul>
         </div>
